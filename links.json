@@ -1,0 +1,442 @@
+[
+{
+"from": 5045,
+"to": 5048,
+"why": "Labour shortages after the Black Death fed the demands of the English peasants."
+},
+{
+"from": 5039,
+"to": 5041,
+"why": "The Mongol advance west brought their armies to Baghdad."
+},
+{
+"from": 5041,
+"to": 5042,
+"why": "After taking Baghdad, the Mongols pushed toward Egypt and met the Mamluks."
+},
+{
+"from": 5039,
+"to": 5045,
+"why": "Mongol trade and war routes helped plague spread from Asia to Europe."
+},
+{
+"from": 5039,
+"to": 5043,
+"why": "Kublai Khan's Yuan dynasty launched fleets against Japan."
+},
+{
+"from": 5035,
+"to": 95,
+"why": "After Manzikert, Byzantium asked the West for help, which led to the First Crusade."
+},
+{
+"from": 5038,
+"to": 204,
+"why": "Saladin's victory at Hattin and capture of Jerusalem started the Third Crusade."
+},
+{
+"from": 204,
+"to": 126,
+"why": "The failure of the Third Crusade led to a new call for a crusade."
+},
+{
+"from": 126,
+"to": 80,
+"why": "The sack of 1204 left Byzantium too weak to resist the Ottomans."
+},
+{
+"from": 80,
+"to": 5055,
+"why": "Ottoman control of eastern trade routes pushed Europeans to look for sea routes to Asia."
+},
+{
+"from": 5052,
+"to": 5058,
+"why": "Printing let Luther's ideas spread quickly across Europe."
+},
+{
+"from": 5058,
+"to": 238,
+"why": "Protestant growth in France led to wars between Catholics and Huguenots."
+},
+{
+"from": 5058,
+"to": 12,
+"why": "Religious divisions from the Reformation helped cause the Thirty Years' War."
+},
+{
+"from": 12,
+"to": 167,
+"why": "The Peace of Westphalia ended the Thirty Years' War."
+},
+{
+"from": 92,
+"to": 167,
+"why": "The Peace of Westphalia also confirmed Dutch independence."
+},
+{
+"from": 5055,
+"to": 5059,
+"why": "Columbus's voyages opened the Americas to Spanish conquest."
+},
+{
+"from": 5055,
+"to": 5056,
+"why": "Spain and Portugal split newly found lands in the Treaty of Tordesillas."
+},
+{
+"from": 5059,
+"to": 5064,
+"why": "Success in Mexico encouraged Spanish expeditions against the Inca."
+},
+{
+"from": 5055,
+"to": 5061,
+"why": "European colonies in the Americas created demand for enslaved African labour."
+},
+{
+"from": 5061,
+"to": 212,
+"why": "Enslaved people in Saint-Domingue rose against the slave system."
+},
+{
+"from": 28,
+"to": 210,
+"why": "War debts from the Seven Years' War led Britain to tax the colonies."
+},
+{
+"from": 210,
+"to": 10,
+"why": "Britain's harsh response to the Tea Party pushed the colonies to war."
+},
+{
+"from": 10,
+"to": 206,
+"why": "The Treaty of Paris ended the war and recognised the United States."
+},
+{
+"from": 10,
+"to": 5,
+"why": "French war spending in America deepened France's debt crisis."
+},
+{
+"from": 5,
+"to": 164,
+"why": "European monarchies went to war against revolutionary France."
+},
+{
+"from": 5,
+"to": 212,
+"why": "Revolutionary ideas of liberty spread to Saint-Domingue."
+},
+{
+"from": 164,
+"to": 19,
+"why": "The Revolutionary Wars continued as the Napoleonic Wars."
+},
+{
+"from": 19,
+"to": 93,
+"why": "Napoleon invaded Russia to enforce his blockade of Britain."
+},
+{
+"from": 93,
+"to": 47,
+"why": "The disaster in Russia weakened Napoleon and led to his final defeat."
+},
+{
+"from": 5075,
+"to": 5079,
+"why": "Industrial Europe wanted raw materials and markets in Africa."
+},
+{
+"from": 5075,
+"to": 141,
+"why": "Britain's trade demands in China led to the First Opium War."
+},
+{
+"from": 141,
+"to": 241,
+"why": "Defeat in the Opium War weakened Qing authority and fed rebellion."
+},
+{
+"from": 152,
+"to": 70,
+"why": "The 1848 revolutions spread nationalist ideas in Italy."
+},
+{
+"from": 31,
+"to": 194,
+"why": "Victory over France completed the unification of Germany."
+},
+{
+"from": 194,
+"to": 1,
+"why": "A powerful united Germany changed the balance of power in Europe."
+},
+{
+"from": 5079,
+"to": 106,
+"why": "Competition for southern Africa led to war with the Boer republics."
+},
+{
+"from": 81,
+"to": 224,
+"why": "The Balkan Wars raised tension between Serbia and Austria-Hungary."
+},
+{
+"from": 224,
+"to": 1,
+"why": "The assassination in Sarajevo started the crisis that led to WWI."
+},
+{
+"from": 1,
+"to": 9,
+"why": "War losses and hunger turned Russians against the Tsar."
+},
+{
+"from": 9,
+"to": 25,
+"why": "The Bolshevik takeover led to civil war in Russia."
+},
+{
+"from": 9,
+"to": 196,
+"why": "The new Soviet government left the war in the Treaty of Brest-Litovsk."
+},
+{
+"from": 1,
+"to": 21,
+"why": "The Treaty of Versailles set the peace terms for Germany after WWI."
+},
+{
+"from": 1,
+"to": 43,
+"why": "Troop movements at the end of WWI helped the flu spread worldwide."
+},
+{
+"from": 1,
+"to": 147,
+"why": "The defeat and occupation of the Ottoman Empire led to the Turkish War of Independence."
+},
+{
+"from": 21,
+"to": 0,
+"why": "Resentment over Versailles helped the Nazis rise and seek revenge."
+},
+{
+"from": 7,
+"to": 0,
+"why": "The Depression helped bring extremist governments to power."
+},
+{
+"from": 7,
+"to": 124,
+"why": "The New Deal was the US response to the Great Depression."
+},
+{
+"from": 113,
+"to": 0,
+"why": "Appeasement at Munich encouraged Hitler to demand more land."
+},
+{
+"from": 64,
+"to": 60,
+"why": "The pact let Germany invade Poland without fear of Soviet attack."
+},
+{
+"from": 60,
+"to": 0,
+"why": "The invasion of Poland started WWII in Europe."
+},
+{
+"from": 76,
+"to": 77,
+"why": "After France fell, Germany turned against Britain from the air."
+},
+{
+"from": 34,
+"to": 128,
+"why": "The German invasion of the USSR led to the siege of Leningrad."
+},
+{
+"from": 34,
+"to": 53,
+"why": "The German drive into the USSR reached Stalingrad."
+},
+{
+"from": 32,
+"to": 140,
+"why": "After Pearl Harbor, Japan tried to destroy the US fleet at Midway."
+},
+{
+"from": 79,
+"to": 114,
+"why": "After the Normandy landings, the Allies closed in on Germany."
+},
+{
+"from": 0,
+"to": 98,
+"why": "WWII led the Allies to found the United Nations."
+},
+{
+"from": 0,
+"to": 56,
+"why": "WWII weakened Britain and sped up Indian independence."
+},
+{
+"from": 0,
+"to": 54,
+"why": "After Japan's defeat, the Chinese Civil War resumed."
+},
+{
+"from": 54,
+"to": 6,
+"why": "The Communist victory in China shaped the war in Korea."
+},
+{
+"from": 0,
+"to": 133,
+"why": "Japan's defeat left a power vacuum in Indochina."
+},
+{
+"from": 133,
+"to": 4,
+"why": "The French defeat led to the division of Vietnam and US involvement."
+},
+{
+"from": 85,
+"to": 50,
+"why": "The Cuban Revolution allied Cuba with the USSR, which led to the missile crisis."
+},
+{
+"from": 129,
+"to": 102,
+"why": "Sputnik shocked the US and started the Space Race."
+},
+{
+"from": 102,
+"to": 51,
+"why": "The Space Race drove the US to land on the Moon."
+},
+{
+"from": 197,
+"to": 51,
+"why": "Gagarin's flight pushed the US to set the Moon as its goal."
+},
+{
+"from": 16,
+"to": 38,
+"why": "Egypt and Syria fought in 1973 to recover land lost in 1967."
+},
+{
+"from": 26,
+"to": 39,
+"why": "Iraq attacked Iran after its revolution, hoping it was weak."
+},
+{
+"from": 39,
+"to": 11,
+"why": "Debts from the Iran–Iraq War helped push Iraq to invade Kuwait."
+},
+{
+"from": 45,
+"to": 40,
+"why": "The costly Afghan war weakened the Soviet Union."
+},
+{
+"from": 162,
+"to": 40,
+"why": "The fall of communism in Eastern Europe led to the end of the USSR."
+},
+{
+"from": 40,
+"to": 146,
+"why": "The end of the Cold War order helped Yugoslavia break apart."
+},
+{
+"from": 146,
+"to": 72,
+"why": "The breakup of Yugoslavia led to war in Bosnia."
+},
+{
+"from": 72,
+"to": 205,
+"why": "The Srebrenica massacre happened during the Bosnian War."
+},
+{
+"from": 146,
+"to": 110,
+"why": "The Kosovo War was one of the last Yugoslav wars."
+},
+{
+"from": 3,
+"to": 14,
+"why": "After 9/11, the US launched wars that included the invasion of Iraq."
+},
+{
+"from": 61,
+"to": 42,
+"why": "Economic hardship after 2008 added to anger in the Arab world."
+},
+{
+"from": 42,
+"to": 15,
+"why": "Syria's Arab Spring protests turned into civil war."
+},
+{
+"from": 192,
+"to": 88,
+"why": "After Euromaidan, Russia seized Crimea."
+},
+{
+"from": 88,
+"to": 27,
+"why": "The 2014 conflict grew into Russia's full-scale invasion in 2022."
+},
+{
+"from": 52,
+"to": 169,
+"why": "The tsunami flooded the Fukushima power plant."
+},
+{
+"from": 170,
+"to": 5009,
+"why": "After Hannibal's defeat, Rome finally destroyed Carthage."
+},
+{
+"from": 5012,
+"to": 5013,
+"why": "Caesar's murder led to the power struggle settled at Actium."
+},
+{
+"from": 5021,
+"to": 5022,
+"why": "After Christianity became legal, Constantine called the Council of Nicaea."
+},
+{
+"from": 5023,
+"to": 5024,
+"why": "After Adrianople, the Goths settled in the empire and later sacked Rome."
+},
+{
+"from": 5024,
+"to": 5026,
+"why": "The sack of Rome was a step in the Western Empire's collapse."
+},
+{
+"from": 5028,
+"to": 165,
+"why": "The early Muslim community became the base of the Arab conquests."
+},
+{
+"from": 165,
+"to": 5029,
+"why": "Umayyad expansion reached France, where it was stopped at Tours."
+},
+{
+"from": 22,
+"to": 149,
+"why": "The struggle between crown and Parliament ended with the Glorious Revolution."
+}
+]

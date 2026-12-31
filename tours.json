@@ -1,0 +1,370 @@
+[
+ {
+  "id": "ancient",
+  "title": "The ancient world",
+  "blurb": "From the first pyramids to the fall of Rome.",
+  "steps": [
+   {
+    "event": 5000,
+    "caption": "The Egyptians built the Great Pyramid as a tomb for the pharaoh Khufu."
+   },
+   {
+    "event": 5001,
+    "caption": "In Babylon, Hammurabi wrote down one of the first law codes."
+   },
+   {
+    "event": 5002,
+    "caption": "Egypt and the Hittites fought one of the largest chariot battles at Kadesh."
+   },
+   {
+    "event": 5003,
+    "caption": "Soon after, many Bronze Age states collapsed across the Mediterranean."
+   },
+   {
+    "event": 188,
+    "caption": "Later, Greek city-states fought off the Persian Empire."
+   },
+   {
+    "event": 5005,
+    "caption": "Alexander the Great conquered Persia and reached India."
+   },
+   {
+    "event": 5007,
+    "caption": "In China, the Qin state united the country for the first time."
+   },
+   {
+    "event": 170,
+    "caption": "Rome defeated Carthage and became the main power in the Mediterranean."
+   },
+   {
+    "event": 5026,
+    "caption": "In the 5th century, the Western Roman Empire fell apart."
+   }
+  ]
+ },
+ {
+  "id": "rome",
+  "title": "Rise and fall of Rome",
+  "blurb": "How a city-state built an empire, and how it lost the West.",
+  "steps": [
+   {
+    "event": 170,
+    "caption": "Rome survived Hannibal's invasion and beat Carthage."
+   },
+   {
+    "event": 5009,
+    "caption": "Rome then destroyed Carthage completely."
+   },
+   {
+    "event": 5010,
+    "caption": "Spartacus led enslaved people in a great revolt in Italy."
+   },
+   {
+    "event": 5011,
+    "caption": "Julius Caesar conquered Gaul and grew very powerful."
+   },
+   {
+    "event": 5012,
+    "caption": "Senators killed Caesar, fearing he would rule as a king."
+   },
+   {
+    "event": 5013,
+    "caption": "Octavian won at Actium and became the first emperor, Augustus."
+   },
+   {
+    "event": 5014,
+    "caption": "In Germany, tribes destroyed three Roman legions."
+   },
+   {
+    "event": 5021,
+    "caption": "Constantine made Christianity legal across the empire."
+   },
+   {
+    "event": 5023,
+    "caption": "The Goths defeated a Roman army at Adrianople."
+   },
+   {
+    "event": 5024,
+    "caption": "In 410 the Visigoths sacked Rome itself."
+   },
+   {
+    "event": 5026,
+    "caption": "In 476 the last Western emperor was removed."
+   }
+  ]
+ },
+ {
+  "id": "explore",
+  "title": "The age of exploration and conquest",
+  "blurb": "Europe reaches the world, and the world changes.",
+  "steps": [
+   {
+    "event": 5050,
+    "caption": "China's Ming fleets sailed as far as East Africa."
+   },
+   {
+    "event": 80,
+    "caption": "The Ottomans took Constantinople and controlled eastern trade routes."
+   },
+   {
+    "event": 5055,
+    "caption": "Columbus sailed west for Spain and reached the Americas."
+   },
+   {
+    "event": 5056,
+    "caption": "Spain and Portugal divided new lands between them."
+   },
+   {
+    "event": 5059,
+    "caption": "Cortés and his allies conquered the Aztec Empire."
+   },
+   {
+    "event": 5060,
+    "caption": "Magellan's expedition sailed all the way around the world."
+   },
+   {
+    "event": 5064,
+    "caption": "Pizarro conquered the Inca Empire."
+   },
+   {
+    "event": 5061,
+    "caption": "Millions of Africans were shipped to the Americas as enslaved people."
+   },
+   {
+    "event": 5067,
+    "caption": "English settlers crossed the Atlantic on the Mayflower."
+   },
+   {
+    "event": 5076,
+    "caption": "James Cook mapped the Pacific and reached Australia."
+   }
+  ]
+ },
+ {
+  "id": "revolutions",
+  "title": "Revolutions that made the modern world",
+  "blurb": "New ideas about rights and power.",
+  "steps": [
+   {
+    "event": 149,
+    "caption": "England's Glorious Revolution limited the power of the king."
+   },
+   {
+    "event": 210,
+    "caption": "American colonists protested British taxes."
+   },
+   {
+    "event": 10,
+    "caption": "The colonies won independence in the American Revolutionary War."
+   },
+   {
+    "event": 5,
+    "caption": "The French Revolution ended absolute monarchy in France."
+   },
+   {
+    "event": 212,
+    "caption": "Enslaved people in Haiti won their freedom and independence."
+   },
+   {
+    "event": 5075,
+    "caption": "The Industrial Revolution changed how people worked and lived."
+   },
+   {
+    "event": 152,
+    "caption": "In 1848, revolutions spread across Europe."
+   },
+   {
+    "event": 9,
+    "caption": "In 1917, revolution ended the Russian Empire."
+   },
+   {
+    "event": 26,
+    "caption": "In 1979, revolution made Iran an Islamic republic."
+   },
+   {
+    "event": 162,
+    "caption": "In 1989, peaceful revolutions ended communist rule in Eastern Europe."
+   }
+  ]
+ },
+ {
+  "id": "ww1",
+  "title": "The road to WWI",
+  "blurb": "How a European peace broke down.",
+  "steps": [
+   {
+    "event": 31,
+    "caption": "Prussia beat France, and Germany united."
+   },
+   {
+    "event": 194,
+    "caption": "A new German Empire changed the balance of power."
+   },
+   {
+    "event": 5079,
+    "caption": "European powers raced to take colonies in Africa."
+   },
+   {
+    "event": 46,
+    "caption": "Japan's victory over Russia surprised Europe."
+   },
+   {
+    "event": 81,
+    "caption": "The Balkan Wars left Serbia stronger and Austria-Hungary worried."
+   },
+   {
+    "event": 224,
+    "caption": "A Serbian nationalist shot the heir to Austria-Hungary in Sarajevo."
+   },
+   {
+    "event": 1,
+    "caption": "Alliances pulled the great powers into world war."
+   },
+   {
+    "event": 231,
+    "caption": "At Verdun, France and Germany lost hundreds of thousands of men."
+   },
+   {
+    "event": 9,
+    "caption": "In Russia, the strain of war led to revolution."
+   },
+   {
+    "event": 21,
+    "caption": "The Treaty of Versailles set harsh terms for Germany."
+   }
+  ]
+ },
+ {
+  "id": "ww2",
+  "title": "WWII in 10 stops",
+  "blurb": "The deadliest war in history, step by step.",
+  "steps": [
+   {
+    "event": 21,
+    "caption": "Many Germans resented the Treaty of Versailles."
+   },
+   {
+    "event": 7,
+    "caption": "The Great Depression helped extremists win power."
+   },
+   {
+    "event": 113,
+    "caption": "At Munich, Britain and France gave in to Hitler's demands."
+   },
+   {
+    "event": 60,
+    "caption": "Germany invaded Poland, and Britain and France declared war."
+   },
+   {
+    "event": 76,
+    "caption": "France fell to Germany in about six weeks."
+   },
+   {
+    "event": 34,
+    "caption": "Germany invaded the Soviet Union."
+   },
+   {
+    "event": 32,
+    "caption": "Japan attacked Pearl Harbor and brought the US into the war."
+   },
+   {
+    "event": 53,
+    "caption": "The Soviet victory at Stalingrad turned the tide in the east."
+   },
+   {
+    "event": 79,
+    "caption": "The Allies landed in Normandy on D-Day."
+   },
+   {
+    "event": 30,
+    "caption": "The US dropped atomic bombs on Japan, and the war ended."
+   }
+  ]
+ },
+ {
+  "id": "coldwar",
+  "title": "The Cold War",
+  "blurb": "Forty years of rivalry between the US and the USSR.",
+  "steps": [
+   {
+    "event": 98,
+    "caption": "After WWII, the United Nations was founded."
+   },
+   {
+    "event": 6,
+    "caption": "The Korean War was the first big fight of the Cold War."
+   },
+   {
+    "event": 129,
+    "caption": "The Soviets launched Sputnik and started the Space Race."
+   },
+   {
+    "event": 50,
+    "caption": "The Cuban Missile Crisis brought the world close to nuclear war."
+   },
+   {
+    "event": 4,
+    "caption": "The US fought a long war in Vietnam."
+   },
+   {
+    "event": 51,
+    "caption": "The US landed people on the Moon."
+   },
+   {
+    "event": 45,
+    "caption": "The Soviets fought a costly war in Afghanistan."
+   },
+   {
+    "event": 48,
+    "caption": "The Chernobyl disaster damaged trust in the Soviet system."
+   },
+   {
+    "event": 162,
+    "caption": "Communist rule collapsed across Eastern Europe."
+   },
+   {
+    "event": 40,
+    "caption": "In 1991, the Soviet Union broke up."
+   }
+  ]
+ },
+ {
+  "id": "decolonisation",
+  "title": "Decolonisation",
+  "blurb": "How empires gave way to new nations.",
+  "steps": [
+   {
+    "event": 5079,
+    "caption": "By 1914, Europeans ruled almost all of Africa."
+   },
+   {
+    "event": 0,
+    "caption": "WWII weakened the colonial powers."
+   },
+   {
+    "event": 56,
+    "caption": "British India became India and Pakistan."
+   },
+   {
+    "event": 133,
+    "caption": "Vietnam defeated France in the First Indochina War."
+   },
+   {
+    "event": 67,
+    "caption": "The Suez Crisis showed that Britain and France could no longer act alone."
+   },
+   {
+    "event": 118,
+    "caption": "Algeria won independence from France after a long war."
+   },
+   {
+    "event": 94,
+    "caption": "Bangladesh broke away from Pakistan."
+   },
+   {
+    "event": 37,
+    "caption": "The Falklands War was one of the last colonial-era wars."
+   }
+  ]
+ }
+]

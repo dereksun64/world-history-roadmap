@@ -1,11 +1,10 @@
-// Voxel Earth: a cubed-sphere planet of square tiles; each tile is a radial column extruded to its elevation level
+// Voxel Earth: a hex-tiled (Goldberg) planet; each cell is a radial column extruded to its elevation level
 // (top radius 1+level*S, ocean flat at radius 1), with side walls only toward lower neighbours.
 // The flat map is a separate mesh of square columns on the Equal Earth plane.
 // surface.png (equirect, built by vx/build_surface.py): R = level*10 (level = 1 + floor(metres/275)), G = top palette index, B = side palette index.
 window.WHTerrain=(function(){
   const PHONE=Math.min(innerWidth,innerHeight)<760;
   const S=PHONE?1/110:1/200;                 // height of one level (globe radius = 1); ~0.64x the tile edge
-  const NT=PHONE?110:200;                     // globe tiles per cube-face edge
   const MZ=0.45,STEP_M=275;               // STEP_M: metres per level (matches build_surface2.py)                           // map column height = MZ * globe height (matches proj() in index.html)
   const MCOLS=PHONE?600:1100;               // map grid columns across the map width
   const PAL=[[38,104,186],[44,124,204],[54,146,216],[70,172,226],[94,198,224],[136,222,218],[27,121,45],[53,148,47],[89,180,51],[131,202,65],[170,208,98],[169,179,59],[188,178,82],[49,112,72],[200,182,113],[180,173,113],[245,230,183],[232,206,146],[232,174,111],[209,123,79],[184,126,75],[148,106,68],[164,156,137],[141,136,127],[115,106,115],[182,179,161],[149,160,139],[195,192,183],[235,245,252],[212,226,242],[192,210,232],[255,255,255],[140,93,53],[118,77,45],[175,132,77],[97,73,55]];
@@ -19,47 +18,83 @@ window.WHTerrain=(function(){
   function idx(lat,lon){const W=st.W,H=st.H;let x=Math.floor((lon/360+0.5)*W);x=((x%W)+W)%W;const y=Math.min(H-1,Math.max(0,Math.floor((0.5-lat/180)*H)));return y*W+x}
   function levAt(lat,lon,rel){const L=st.lev[idx(lat,lon)];return L>0?(rel?L:1):0}
   const DEGR=180/Math.PI;
-  // ---- globe: a cubed-sphere grid of square tiles (equi-angular, NT per cube face). Each tile is a radial column whose
-  // top sits at radius 1+level*S (ocean: radius 1). Side walls are emitted only toward a lower neighbour, from the
-  // neighbour's top up to this top; tiles and seams share exact corner vertices, and every wall side is split at all
-  // column radii meeting at that corner, so the surface is closed with no T-junctions.
-  function buildGlobe(rel){const T=cx.THREE,N=NT,N1=N+1;
-    const xi=new Float64Array(N1);for(let i=0;2*i<=N;i++){const v=i===0?-1:Math.tan(Math.PI/4*(-1+2*i/N));xi[i]=v;xi[N-i]=-v}if(!(N&1))xi[N/2]=0;
-    const dir=(f,u,v,o)=>{const a=f>>1;o[a]=f&1?-1:1;o[(a+1)%3]=u;o[(a+2)%3]=v;const r=Math.sqrt(o[0]*o[0]+o[1]*o[1]+o[2]*o[2]);o[0]/=r;o[1]/=r;o[2]/=r;return o};
-    // corner ids (shared across cube-face seams via quantized position)
-    const cid=new Int32Array(6*N1*N1),cp=[],km=new Map(),o=[0,0,0],Q=262144;
-    for(let f=0;f<6;f++)for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){dir(f,xi[i],xi[j],o);const k=(Math.round((o[0]+1)*0.5*(Q-1))*Q+Math.round((o[1]+1)*0.5*(Q-1)))*Q+Math.round((o[2]+1)*0.5*(Q-1));
-      let id=km.get(k);if(id===undefined){id=cp.length/3;km.set(k,id);cp.push(o[0],o[1],o[2])}cid[(f*N1+j)*N1+i]=id}
-    const NC=cp.length/3,NTI=6*N*N,L=new Uint8Array(NTI),R=new Float64Array(NTI),CLL=new Float32Array(NTI*2),PI=new Int32Array(NTI),CEN=new Float64Array(NTI*3);
-    const cr=new Float64Array(NC*4),cn=new Uint8Array(NC);
-    for(let f=0;f<6;f++)for(let j=0;j<N;j++)for(let i=0;i<N;i++){const t=(f*N+j)*N+i;
-      dir(f,Math.tan(Math.PI/4*(-1+(2*i+1)/N)),Math.tan(Math.PI/4*(-1+(2*j+1)/N)),o);CEN[t*3]=o[0];CEN[t*3+1]=o[1];CEN[t*3+2]=o[2];
-      const lat=Math.asin(o[1])*DEGR,lon=Math.atan2(o[0],o[2])*DEGR,lv=levAt(lat,lon,rel);L[t]=lv;R[t]=1+lv*S;PI[t]=idx(lat,lon);CLL[t*2]=lon/DEGR;CLL[t*2+1]=lat/DEGR;
-      for(const [di,dj] of [[0,0],[1,0],[0,1],[1,1]]){const c=cid[(f*N1+j+dj)*N1+i+di];cr[c*4+cn[c]++]=R[t]}}
+  // ---- globe: a Goldberg-style hex grid (dual of an icosahedron subdivided at frequency F): 10F^2+2 cells, 12 of them
+  // pentagons (rotated to sit over ocean). Each cell is a radial column whose top sits at radius 1+level*S (ocean: radius 1).
+  // Cell corners are the (normalised) centroids of the subdivided triangles, so neighbours share exact edge vertices.
+  // Side walls are emitted only toward a lower neighbour; each wall side is split at every column radius meeting at that
+  // corner (3 cells per corner), so the surface is closed with no T-junctions.
+  const HF=PHONE?68:120;
+  let ROT=null;
+  function rotFor(){if(ROT)return ROT;let seed=1234567;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+    const t=(1+Math.sqrt(5))/2,IV=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const r=Math.hypot(...v);return v.map(x=>x/r)});
+    const lv=(x,y,z)=>{const la=Math.asin(Math.max(-1,Math.min(1,y)))*DEGR,lo=Math.atan2(x,z)*DEGR;return st.lev[idx(la,lo)]};
+    const OFF=[];for(const d of [0.03,0.06])for(const a of [-1,1])for(const b of [-1,1]){OFF.push([a*d,b*d,0],[a*d,0,b*d],[0,a*d,b*d])}
+    let best=null,bs=-1;
+    for(let it=0;it<1500;it++){// random rotation from a random unit quaternion
+      const u1=rnd(),u2=rnd(),u3=rnd(),qa=Math.sqrt(1-u1)*Math.sin(2*Math.PI*u2),qb=Math.sqrt(1-u1)*Math.cos(2*Math.PI*u2),qc=Math.sqrt(u1)*Math.sin(2*Math.PI*u3),qd=Math.sqrt(u1)*Math.cos(2*Math.PI*u3);
+      const M=[1-2*(qc*qc+qd*qd),2*(qb*qc-qa*qd),2*(qb*qd+qa*qc),2*(qb*qc+qa*qd),1-2*(qb*qb+qd*qd),2*(qc*qd-qa*qb),2*(qb*qd-qa*qc),2*(qc*qd+qa*qb),1-2*(qb*qb+qc*qc)];
+      let s=0;for(const v of IV){const x=M[0]*v[0]+M[1]*v[1]+M[2]*v[2],y=M[3]*v[0]+M[4]*v[1]+M[5]*v[2],z=M[6]*v[0]+M[7]*v[1]+M[8]*v[2];
+        if(lv(x,y,z))continue;s+=100;// ocean centre; bonus for open water around it (~3 deg ring)
+        for(const [ox,oy,oz] of OFF){if(!lv(x+ox,y+oy,z+oz))s+=1}}
+      if(s>bs){bs=s;best=M}}
+    ROT={M:best,score:bs,pent:IV.map(v=>{const M=best,x=M[0]*v[0]+M[1]*v[1]+M[2]*v[2],y=M[3]*v[0]+M[4]*v[1]+M[5]*v[2],z=M[6]*v[0]+M[7]*v[1]+M[8]*v[2];
+      return [+(Math.asin(y)*DEGR).toFixed(1),+(Math.atan2(x,z)*DEGR).toFixed(1),lv(x,y,z)]}),IV};return ROT}
+  function buildGlobe(rel){const T=cx.THREE,F=HF,{M,IV}=rotFor();
+    const IVr=IV.map(v=>[M[0]*v[0]+M[1]*v[1]+M[2]*v[2],M[3]*v[0]+M[4]*v[1]+M[5]*v[2],M[6]*v[0]+M[7]*v[1]+M[8]*v[2]]);
+    const IF=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+    // cells = deduped subdivision vertices
+    const NCe=10*F*F+2,CEN=new Float64Array(NCe*3),km=new Map(),Q=1<<20;let nc=0;const fv=new Int32Array(20*(F+1)*(F+2)/2);
+    const fid=(i,j)=>{return j*(F+1)-((j*(j-1))>>1)+i};// i+j<=F, row j has F+1-j entries
+    for(let f=0;f<20;f++){const [A,B,C]=IF[f].map(k=>IVr[k]),base=f*(F+1)*(F+2)/2;
+      for(let j=0;j<=F;j++)for(let i=0;i+j<=F;i++){let x=A[0]+(B[0]-A[0])*i/F+(C[0]-A[0])*j/F,y=A[1]+(B[1]-A[1])*i/F+(C[1]-A[1])*j/F,z=A[2]+(B[2]-A[2])*i/F+(C[2]-A[2])*j/F;const r=Math.hypot(x,y,z);x/=r;y/=r;z/=r;
+        const k=(Math.round((x+1)*0.5*Q)*(Q+1)+Math.round((y+1)*0.5*Q))*(Q+1)+Math.round((z+1)*0.5*Q);let id=km.get(k);
+        if(id===undefined){id=nc++;km.set(k,id);CEN[id*3]=x;CEN[id*3+1]=y;CEN[id*3+2]=z}fv[base+fid(i,j)]=id}}
+    const NC=nc,NTR=20*F*F,TV=new Int32Array(NTR*3),CP=new Float64Array(NTR*3);let nt=0;
+    for(let f=0;f<20;f++){const base=f*(F+1)*(F+2)/2,g=(i,j)=>fv[base+fid(i,j)];
+      for(let j=0;j<F;j++)for(let i=0;i+j<F;i++){const add=(a,b,c)=>{TV[nt*3]=a;TV[nt*3+1]=b;TV[nt*3+2]=c;let x=CEN[a*3]+CEN[b*3]+CEN[c*3],y=CEN[a*3+1]+CEN[b*3+1]+CEN[c*3+1],z=CEN[a*3+2]+CEN[b*3+2]+CEN[c*3+2];const r=Math.hypot(x,y,z);CP[nt*3]=x/r;CP[nt*3+1]=y/r;CP[nt*3+2]=z/r;nt++};
+        add(g(i,j),g(i+1,j),g(i,j+1));if(i+j<F-1)add(g(i+1,j),g(i+1,j+1),g(i,j+1))}}
+    // incidence (CSR) and ring order around each cell
+    const cnt=new Int32Array(NC+1);for(let t=0;t<nt*3;t++)cnt[TV[t]+1]++;for(let c=0;c<NC;c++)cnt[c+1]+=cnt[c];
+    const RING=new Int32Array(nt*3),fill=cnt.slice(0,NC);for(let t=0;t<nt;t++)for(let q=0;q<3;q++){const c=TV[t*3+q];RING[fill[c]++]=t}
+    const ang=new Float64Array(8);
+    for(let c=0;c<NC;c++){const s=cnt[c],e=cnt[c+1],nx=CEN[c*3],ny=CEN[c*3+1],nz=CEN[c*3+2];let ax=Math.abs(nx)<0.9?1:0,ay=ax?0:1;// tangent basis
+      let ux=ay*nz-0*ny,uy=0*nx-ax*nz,uz=ax*ny-ay*nx;const ul=Math.hypot(ux,uy,uz);ux/=ul;uy/=ul;uz/=ul;const vx=ny*uz-nz*uy,vy=nz*ux-nx*uz,vz=nx*uy-ny*ux;
+      for(let k=s;k<e;k++){const t=RING[k];ang[k-s]=Math.atan2(CP[t*3]*vx+CP[t*3+1]*vy+CP[t*3+2]*vz,CP[t*3]*ux+CP[t*3+1]*uy+CP[t*3+2]*uz)}
+      for(let a=s+1;a<e;a++){const ta=RING[a],va=ang[a-s];let b=a-1;while(b>=s&&ang[b-s]>va){RING[b+1]=RING[b];ang[b+1-s]=ang[b-s];b--}RING[b+1]=ta;ang[b+1-s]=va}}
+    // per-cell level / colour
+    const L=new Uint8Array(NC),R=new Float64Array(NC),CLL=new Float32Array(NC*2),PI=new Int32Array(NC);
+    const lvDir=(x,y,z)=>{const r=Math.hypot(x,y,z);return levAt(Math.asin(y/r)*DEGR,Math.atan2(x,z)*DEGR,rel)};
+    for(let c=0;c<NC;c++){const x=CEN[c*3],y=CEN[c*3+1],z=CEN[c*3+2],lat=Math.asin(y)*DEGR,lon=Math.atan2(x,z)*DEGR;let lv=levAt(lat,lon,rel);
+      if(lv>0&&rel){let sm=lv*2,w=2;for(let k=cnt[c];k<cnt[c+1];k++){const t=RING[k],l2=lvDir(x*0.4+CP[t*3]*0.6,y*0.4+CP[t*3+1]*0.6,z*0.4+CP[t*3+2]*0.6);if(l2>0){sm+=l2;w++}}lv=Math.max(1,Math.round(sm/w))}// land: weighted mean of centre + inner corner samples (smooth plateaus, no lone spikes)
+      L[c]=lv;R[c]=1+lv*S;PI[c]=idx(lat,lon);CLL[c*2]=lon/DEGR;CLL[c*2+1]=lat/DEGR}
+    const cr=new Float64Array(nt*3);for(let t=0;t<nt;t++)for(let q=0;q<3;q++)cr[t*3+q]=R[TV[t*3+q]];
     let qc=1<<20,nv=0,ni=0,pos=new Float32Array(qc*3),nor=new Float32Array(qc*3),col=new Uint8Array(qc*3),cll=new Float32Array(qc*2),up=new Float32Array(qc),ix=new Uint32Array(qc*2);
     function grow(){qc*=2;const g=(x,m)=>{const y=new x.constructor(qc*m);y.set(x);return y};pos=g(pos,3);nor=g(nor,3);col=g(col,3);cll=g(cll,2);up=g(up,1);ix=g(ix,2)}
-    function vert(c,r,n,cc,t,fl){if(nv>=qc-8||ni>=qc*2-24)grow();const v=nv++;pos[v*3]=cp[c*3]*r;pos[v*3+1]=cp[c*3+1]*r;pos[v*3+2]=cp[c*3+2]*r;nor[v*3]=n[0];nor[v*3+1]=n[1];nor[v*3+2]=n[2];
-      col[v*3]=cc[0];col[v*3+1]=cc[1];col[v*3+2]=cc[2];cll[v*2]=CLL[t*2];cll[v*2+1]=CLL[t*2+1];up[v]=fl;return v}
+    function vert(t,r,n,cc,c,fl){if(nv>=qc-8||ni>=qc*2-24)grow();const v=nv++;pos[v*3]=CP[t*3]*r;pos[v*3+1]=CP[t*3+1]*r;pos[v*3+2]=CP[t*3+2]*r;nor[v*3]=n[0];nor[v*3+1]=n[1];nor[v*3+2]=n[2];
+      col[v*3]=cc[0];col[v*3+1]=cc[1];col[v*3+2]=cc[2];cll[v*2]=CLL[c*2];cll[v*2+1]=CLL[c*2+1];up[v]=fl;return v}
     function tri(a,b,c,n){const ax=pos[b*3]-pos[a*3],ay=pos[b*3+1]-pos[a*3+1],az=pos[b*3+2]-pos[a*3+2],bx=pos[c*3]-pos[a*3],by=pos[c*3+1]-pos[a*3+1],bz=pos[c*3+2]-pos[a*3+2];
       const d=(ay*bz-az*by)*n[0]+(az*bx-ax*bz)*n[1]+(ax*by-ay*bx)*n[2];if(d>=0){ix[ni++]=a;ix[ni++]=b;ix[ni++]=c}else{ix[ni++]=a;ix[ni++]=c;ix[ni++]=b}}
-    const jbOf=t=>L[t]===0?1:((Math.abs(Math.sin(t*12.9898)*43758.5453)%1)*3|0);
-    let tops=0,walls=0;const em=new Map();
-    for(let f=0;f<6;f++)for(let j=0;j<N;j++)for(let i=0;i<N;i++){const t=(f*N+j)*N+i,p=PI[t],n=[CEN[t*3],CEN[t*3+1],CEN[t*3+2]];
-      const c4=[cid[(f*N1+j)*N1+i],cid[(f*N1+j)*N1+i+1],cid[(f*N1+j+1)*N1+i+1],cid[(f*N1+j+1)*N1+i]];
-      const bd=L[t]>0?isB(CLL[t*2+1]*DEGR,CLL[t*2]*DEGR):0,fl=1+(L[t]===0?2:0)+(bd?4:0),cc=colOf(st.top[p],jbOf(t));
-      const v=c4.map(c=>vert(c,R[t],n,cc,t,fl));tri(v[0],v[1],v[2],n);tri(v[0],v[2],v[3],n);tops++;
-      for(let e=0;e<4;e++){const a=c4[e],b=c4[(e+1)&3],k=a<b?a*NC+b:b*NC+a,u=em.get(k);if(u===undefined){em.set(k,t);continue}em.delete(k);
-        if(R[u]===R[t])continue;const hi=R[t]>R[u]?t:u,lo=hi===t?u:t,Rh=R[hi],Rl=R[lo];
-        // outward wall normal: perpendicular to the edge, tangent to the sphere, pointing from the high tile to the low one
-        const mx=cp[a*3]+cp[b*3],my=cp[a*3+1]+cp[b*3+1],mz=cp[a*3+2]+cp[b*3+2],ex=cp[b*3]-cp[a*3],ey=cp[b*3+1]-cp[a*3+1],ez=cp[b*3+2]-cp[a*3+2];
+    const jbOf=c=>L[c]===0?1:((Math.abs(Math.sin(c*12.9898)*43758.5453)%1)*3|0);
+    let tops=0,walls=0,pents=0;const em=new Map();const vv=[0,0,0,0,0,0,0];
+    for(let c=0;c<NC;c++){const s=cnt[c],m=cnt[c+1]-s,p=PI[c],n=[CEN[c*3],CEN[c*3+1],CEN[c*3+2]];if(m===5)pents++;
+      const bd=L[c]>0?isB(CLL[c*2+1]*DEGR,CLL[c*2]*DEGR):0,fl=1+(L[c]===0?2:0)+(bd?4:0),cc=colOf(st.top[p],jbOf(c));
+      for(let k=0;k<m;k++)vv[k]=vert(RING[s+k],R[c],n,cc,c,fl);for(let k=1;k<m-1;k++)tri(vv[0],vv[k],vv[k+1],n);tops++;
+      for(let k=0;k<m;k++){const a=RING[s+k],b=RING[s+(k+1)%m],key=a<b?a*NTR+b:b*NTR+a,u=em.get(key);if(u===undefined){em.set(key,c);continue}em.delete(key);
+        if(R[u]===R[c])continue;const hi=R[c]>R[u]?c:u,lo=hi===c?u:c,Rh=R[hi],Rl=R[lo];
+        const mx=CP[a*3]+CP[b*3],my=CP[a*3+1]+CP[b*3+1],mz=CP[a*3+2]+CP[b*3+2],ex=CP[b*3]-CP[a*3],ey=CP[b*3+1]-CP[a*3+1],ez=CP[b*3+2]-CP[a*3+2];
         let nx=ey*mz-ez*my,ny=ez*mx-ex*mz,nz=ex*my-ey*mx;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
         if(nx*(CEN[lo*3]-CEN[hi*3])+ny*(CEN[lo*3+1]-CEN[hi*3+1])+nz*(CEN[lo*3+2]-CEN[hi*3+2])<0){nx=-nx;ny=-ny;nz=-nz}const wn=[nx,ny,nz];
         const ph=PI[hi],drop=L[hi]-L[lo],wc=colOf(drop<=2?st.side[ph]:255,jbOf(hi)),wf=L[hi]===0?2:0;
-        const side=c=>{const rs=[Rl];for(let q=0;q<cn[c];q++){const r=cr[c*4+q];if(r>Rl&&r<Rh&&rs.indexOf(r)<0)rs.push(r)}rs.sort((x,y)=>x-y);rs.push(Rh);return rs.map(r=>vert(c,r,wn,wc,hi,wf))};
+        const side=t=>{const rs=[Rl];for(let q=0;q<3;q++){const r=cr[t*3+q];if(r>Rl&&r<Rh&&rs.indexOf(r)<0)rs.push(r)}rs.sort((x,y)=>x-y);rs.push(Rh);return rs.map(r=>vert(t,r,wn,wc,hi,wf))};
         const A=side(a),B=side(b),ra=x=>Math.hypot(pos[x*3],pos[x*3+1],pos[x*3+2]);let ia=0,ib=0;
         while(ia<A.length-1||ib<B.length-1){if(ib>=B.length-1||(ia<A.length-1&&ra(A[ia+1])<=ra(B[ib+1]))){tri(A[ia],B[ib],A[ia+1],wn);ia++}else{tri(A[ia],B[ib],B[ib+1],wn);ib++}}walls++}}
-    st.dbg={mode:'radial',S,H:S,N,open:em.size,tops,walls,lvTile:(x,y,z)=>{const ax=Math.abs(x),ay=Math.abs(y),az=Math.abs(z),a=ax>=ay&&ax>=az?0:ay>=az?1:2,d=[x,y,z],f=a*2+(d[a]<0?1:0),m=Math.abs(d[a]);
-      const g=w=>Math.min(N-1,Math.max(0,Math.floor((Math.atan(w/m)*4/Math.PI+1)/2*N)));return L[(f*N+g(d[(a+2)%3]))*N+g(d[(a+1)%3])]}};
+    // debug: nearest cell centre by 3D bucket grid (for the ray verifier)
+    let BK=null;const H3=0.012,bk=(x,y,z)=>(Math.floor((x+1.01)/H3)*200+Math.floor((y+1.01)/H3))*200+Math.floor((z+1.01)/H3);
+    const near=(x,y,z,k2)=>{if(!BK){BK=new Map();for(let c=0;c<NC;c++){const k=bk(CEN[c*3],CEN[c*3+1],CEN[c*3+2]);let a=BK.get(k);if(!a)BK.set(k,a=[]);a.push(c)}}
+      const r=Math.hypot(x,y,z);x/=r;y/=r;z/=r;const o=[];const gx=Math.floor((x+1.01)/H3),gy=Math.floor((y+1.01)/H3),gz=Math.floor((z+1.01)/H3);
+      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let d=-1;d<=1;d++){const l=BK.get(((gx+a)*200+gy+b)*200+gz+d);if(l)for(const c of l)o.push([(CEN[c*3]-x)**2+(CEN[c*3+1]-y)**2+(CEN[c*3+2]-z)**2,c])}
+      o.sort((p,q)=>p[0]-q[0]);return o.slice(0,k2).map(q=>q[1])};
+    st.dbg={mode:'hex',S,H:S,F,cells:NC,pents,open:em.size,tops,walls,pent:ROT.pent,rotScore:ROT.score,lvTile:(x,y,z)=>L[near(x,y,z,1)[0]],lvNear:(x,y,z)=>near(x,y,z,2).map(c=>L[c])};
     const m=geo(T,pos.slice(0,nv*3),nor.slice(0,nv*3),col.slice(0,nv*3),cll.slice(0,nv*2),up.slice(0,nv),ix.slice(0,ni),ni/6);m.userData.raw=tops+walls;m.userData.tris=ni/3;return m}
   const JIT=[0.965,1.0,1.035];
   function colOf(ci,jb){const c=ci===255?STONE:PAL[ci],j=JIT[jb];return[Math.min(255,c[0]*j),Math.min(255,c[1]*j),Math.min(255,c[2]*j)]}
